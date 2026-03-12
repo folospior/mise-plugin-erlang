@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+version="${MISE_INSTALL_VERSION}"
+download_path="${MISE_DOWNLOAD_PATH}"
+install_path="${MISE_INSTALL_PATH}"
+
+arch=$(uname -m)
+case "$arch" in
+  x86_64)  arch="x64" ;;
+  aarch64) arch="arm64" ;;
+  *)
+    echo "Unsupported architecture: $arch. Only x86_64 and aarch64 are supported." >&2
+    exit 1
+    ;;
+esac
+
+filename="erlang-${version}-${arch}-glibc.tar.gz"
+tarball="${download_path}/${filename}"
+
+if [[ ! -f "$tarball" ]]; then
+  echo "Download not found at ${tarball}. Run the download step first." >&2
+  exit 1
+fi
+
+mkdir -p "${install_path}"
+
+echo "Installing Erlang/OTP ${version} to ${install_path}..."
+tar -xzf "${tarball}" -C "${install_path}"
+echo "Installation complete."
