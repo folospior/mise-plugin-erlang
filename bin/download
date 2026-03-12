@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+version="${MISE_INSTALL_VERSION}"
+download_path="${MISE_DOWNLOAD_PATH}"
+
+if [[ "$(uname -s)" != "Linux" ]]; then
+  echo "This plugin only supports Linux (glibc builds are Linux-only)." >&2
+  exit 1
+fi
+
+arch=$(uname -m)
+case "$arch" in
+  x86_64)  arch="x64" ;;
+  aarch64) arch="arm64" ;;
+  *)
+    echo "Unsupported architecture: $arch. Only x86_64 and aarch64 are supported." >&2
+    exit 1
+    ;;
+esac
+
+filename="erlang-${version}-${arch}-glibc.tar.gz"
+url="https://github.com/gleam-community/erlang-linux-builds/releases/download/OTP-${version}/${filename}"
+
+mkdir -p "${download_path}"
+
+echo "Downloading Erlang/OTP ${version} (${arch} glibc) from ${url}..."
+curl -fsSL -o "${download_path}/${filename}" "$url"
+echo "Download complete."
